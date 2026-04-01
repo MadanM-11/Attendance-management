@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - Face Recognition Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Face Recognition Attendance System</h1>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('dashboard') }}">Home</a></li>
+                    <li><a href="{{ url_for('register') }}" class="active">Register Student</a></li>
+                    <li><a href="{{ url_for('attendance') }}">Mark Attendance</a></li>
+                    <li><a href="{{ url_for('reports') }}">Reports</a></li>
+                    <li><a href="{{ url_for('settings') }}">Settings</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <div class="form-section">
+                <h2>Student Registration</h2>
+
+                <form id="registrationForm">
+                    <div class="form-group">
+                        <label for="studentId">Student ID:</label>
+                        <input type="text" id="studentId" name="student_id" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentName">Name:</label>
+                        <input type="text" id="studentName" name="name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentPassword">Password:</label>
+                        <input type="password" id="studentPassword" name="password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="button" id="startCamera" class="btn">Start Camera</button>
+                        <button type="button" id="captureRegister" class="btn" disabled>Capture & Register</button>
+                        <button type="button" id="stopCamera" class="btn" disabled>Stop Camera</button>
+                    </div>
+                </form>
+
+                <div class="camera-section">
+                    <h3>Camera Feed</h3>
+                    <video id="video" width="640" height="480" autoplay></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                </div>
+
+                <div id="message" class="message"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+    <script>
+        // Registration specific JavaScript
+        let video = document.getElementById('video');
+        let canvas = document.getElementById('canvas');
+        let stream = null;
+
+        document.getElementById('startCamera').addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    }
+                });
+                video.srcObject = stream;
+                document.getElementById('startCamera').disabled = true;
+                document.getElementById('captureRegister').disabled = false;
+                document.getElementById('stopCamera').disabled = false;
+            } catch (err) {
+                console.error('Camera access error:', err);
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    showMessage('Camera access denied. Please allow camera access in your browser settings and refresh the page.', 'error');
+                    // Show detailed instructions
+                    alert('Camera Permission Required:\n\n' +
+                          '1. Click the lock/info icon in the address bar\n' +
+                          '2. Find "Camera" and change it to "Allow"\n' +
+                          '3. Refresh the page and try again\n\n' +
+                          'For more help, see PERMISSIONS_GUIDE.md');
+                } else if (err.name === 'NotFoundError') {
+                    showMessage('No camera found. Please connect a camera and try again.', 'error');
+                } else {
+                    showMessage('Error accessing camera: ' + err.message, 'error');
+                }
+            }
+        });
+
+        document.getElementById('captureRegister').addEventListener('click', () => {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            const imageData = canvas.toDataURL('image/jpeg');
+            const studentId = document.getElementById('studentId').value.trim();
+            const name = document.getElementById('studentName').value.trim();
+            const password = document.getElementById('studentPassword').value.trim();
+
+            if (!studentId || !name || !password) {
+                showMessage('Please enter Student ID, Name, and Password', 'error');
+                return;
+            }
+
+            // Send to server
+            fetch('/api/register_student', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    student_id: studentId,
+                    name: name,
+                    password: password,
+                    image: imageData
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    document.getElementById('registrationForm').reset();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('Error: ' + error.message, 'error');
+            });
+        });
+
+        document.getElementById('stopCamera').addEventListener('click', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+                document.getElementById('startCamera').disabled = false;
+                document.getElementById('captureRegister').disabled = true;
+                document.getElementById('stopCamera').disabled = true;
+            }
+        });
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type}`;
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = 'message';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

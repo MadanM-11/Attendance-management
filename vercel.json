@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "public": true,
+  "routes": [
+    {
+      "src": "/static/(.*)",
+      "dest": "/static/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/templates/$1"
+    },
+    {
+      "src": "/favicon.ico",
+      "status": 404
+    }
+  ]
+}

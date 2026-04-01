@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face Recognition Attendance</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎓 Face Recognition Attendance</h1>
+      <p>Vercel Client-Side Demo - No Server Required</p>
+    </header>
+
+    <div class="camera-section">
+      <video id="video" autoplay muted playsinline width="640" height="480"></video>
+      <canvas id="canvas" width="640" height="480" style="position: absolute; top: 0;"></canvas>
+    </div>
+
+    <div class="controls">
+      <div class="faculty-controls" id="facultyControls" style="display: none;">
+        <h3>Faculty: Register Student</h3>
+        <input type="text" id="studentId" placeholder="Student ID (e.g. 107)" />
+        <input type="text" id="studentName" placeholder="Student Name" />
+        <button id="registerBtn">Register Face</button>
+      </div>
+      
+      <button onclick="toggleFaculty()">Faculty Mode</button>
+      <button onclick="exportCSV()">📥 Export CSV</button>
+      <button onclick="clearData()">🗑️ Reset Data</button>
+    </div>
+
+    <div id="results" class="results"></div>
+  </div>
+
+  <script src="/static/js/scripts.js"></script>
+</body>
+</html>

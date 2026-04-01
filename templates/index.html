@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Face Recognition Attendance System</h1>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('index') }}" class="active">Home</a></li>
+                    <li><a href="{{ url_for('register') }}">Register Student</a></li>
+                    <li><a href="{{ url_for('attendance') }}">Mark Attendance</a></li>
+                    <li><a href="{{ url_for('reports') }}">Reports</a></li>
+                    <li><a href="{{ url_for('settings') }}">Settings</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <div class="welcome-section">
+                <h2>Welcome to the Face Recognition Attendance System</h2>
+                <p>This system provides automated attendance tracking using facial recognition technology.</p>
+
+                <div class="features">
+                    <div class="feature-card">
+                        <h3>Student Registration</h3>
+                        <p>Register new students with face capture for accurate recognition.</p>
+                        <a href="{{ url_for('register') }}" class="btn">Register Student</a>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Mark Attendance</h3>
+                        <p>Automatically mark attendance using webcam face recognition.</p>
+                        <a href="{{ url_for('attendance') }}" class="btn">Start Attendance</a>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>View Reports</h3>
+                        <p>Generate and export attendance reports for any date.</p>
+                        <a href="{{ url_for('reports') }}" class="btn">View Reports</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+</body>
+</html>
